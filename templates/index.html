@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Academic Progression Prediction</title>
+    <!-- Google Fonts -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Rajdhani:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <!-- Particle Canvas for Anti-Gravity Background Effect -->
+    <canvas id="particleCanvas"></canvas>
+
+    <!-- Navigation -->
+    <nav class="glass-nav">
+        <div class="logo">EduPredict AI</div>
+        <ul class="nav-links">
+            <li><a href="#home">Home</a></li>
+            <li><a href="#dashboard">Dashboard</a></li>
+            <li><a href="#health">Health & Awards</a></li>
+            <li><a href="#dataset">Dataset</a></li>
+            <li><a href="#algorithm">Algorithm</a></li>
+        </ul>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container">
+
+        <!-- Home Section -->
+        <section id="home" class="hero fade-in">
+            <div class="glass-card main-hero-card floating">
+                <h1 class="neon-text">Prediction of Academic Progression by Screen Time Analysis</h1>
+                <p class="abstract">
+                    An intelligent web-based system forecasting student academic performance by analyzing daily digital
+                    behavior.
+                    Uncover the hidden correlation between screen time habits and your Semester Grade Point Average
+                    (SGPA).
+                </p>
+                <a href="#dashboard" class="btn-primary glow-btn">Start Prediction</a>
+            </div>
+        </section>
+
+        <!-- Dashboard Section -->
+        <section id="dashboard" class="dashboard-section slide-in">
+            <h2 class="neon-text section-title">Prediction Dashboard</h2>
+            <div class="dashboard-grid">
+
+                <!-- Input Card -->
+                <div class="glass-card input-card floating-delayed">
+                    <h3>Screen Time Analyzer</h3>
+                    <p>Enter your daily screen time to predict your SGPA.</p>
+                    <div class="input-group">
+                        <label for="screenTime">Daily Screen Time (Hours)</label>
+                        <input type="number" id="screenTime" min="0" max="10" step="0.1" placeholder="e.g. 4.5">
+                    </div>
+                    <button id="predictBtn" class="btn-primary glow-btn">Predict SGPA</button>
+                    <div id="loader" class="loader hidden"></div>
+                </div>
+
+                <!-- Result Card -->
+                <div class="glass-card result-card floating" id="resultCard">
+                    <h3>Prediction Outcome</h3>
+                    <div class="sgpa-display">
+                        <div class="sgpa-value neon-blue" id="sgpaOutput">--</div>
+                        <div class="sgpa-label">Predicted SGPA</div>
+                    </div>
+                    <div class="status-display" id="statusOutput">
+                        Enter data to see status
+                    </div>
+                    <div class="gauge-container">
+                        <div class="gauge-bar" id="gaugeBar"></div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Warning / Alert System -->
+            <div id="alertBox" class="alert-box glass-card hidden slide-up mt-4">
+                ⚠️ <span id="alertMessage">High Screen Time Detected!</span>
+            </div>
+        </section>
+
+        <!-- Health & Awards Section -->
+        <section id="health" class="health-section fade-in">
+            <div class="glass-card span-full">
+                <h2 class="neon-text section-title">Insights & Achievements</h2>
+                <div class="split-col">
+                    <div class="tips">
+                        <h3>Effects on Health & Vision</h3>
+                        <ul class="hologram-list">
+                            <li><strong>Digital Eye Strain:</strong> Prolonged screen use causes dry eyes, blurred
+                                vision, and headaches. Rule of 20-20-20!</li>
+                            <li><strong>Blue Light Exposure:</strong> Disrupts circadian rhythms and melatonin
+                                production, reducing sleep quality.</li>
+                            <li><strong>Posture Issues:</strong> "Tech neck" leads to chronic cervical pain. Keep
+                                screens at eye level.</li>
+                            <li><strong>Cognitive Fatigue:</strong> Constant notifications increase cognitive load and
+                                reduce focus depth.</li>
+                        </ul>
+                    </div>
+                    <div class="awards">
+                        <h3>Best Screen Time Awards</h3>
+                        <div class="award-badges">
+                            <div class="badge gold">🏆 <strong>Digital Master</strong><br>
+                                < 2 hours</div>
+                                    <div class="badge silver">🌟 <strong>Balanced Mind</strong><br>2 - 4 hours</div>
+                                    <div class="badge bronze">🛡️ <strong>Tech Defender</strong><br>4 - 6 hours</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+        </section>
+
+        <!-- Dataset Section -->
+        <section id="dataset" class="data-section slide-in">
+            <div class="glass-card span-full data-card">
+                <h2 class="neon-text section-title">Sample Dataset</h2>
+                <div class="table-responsive">
+                    <table class="glass-table">
+                        <thead>
+                            <tr>
+                                <th>Student ID</th>
+                                <th>Screen Time (Hours)</th>
+                                <th>Predicted SGPA</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="dataTableBody">
+                            <!-- Populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+                <div class="chart-container mt-4">
+                    <canvas id="trendChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- Algorithm Section -->
+        <section id="algorithm" class="algo-section fade-in">
+            <div class="glass-card algo-card parallax-bg">
+                <h2 class="neon-text section-title">Core Algorithm</h2>
+                <div class="formula-box neon-border">
+                    <h3 class="math-font">Linear Regression Model</h3>
+                    <p class="math-formula">Y = a - bX</p>
+                    <p class="math-formula">SGPA = 10 - (Screen_Time × 0.5)</p>
+                </div>
+                <ul class="algo-explanation">
+                    <li><strong>a (10):</strong> The highest possible SGPA without digital distraction.</li>
+                    <li><strong>b (0.5):</strong> The linear decay coefficient. For every hour of screen time, SGPA
+                        decreases by 0.5.</li>
+                    <li><strong>Why Linear Regression?</strong> Chosen for its strong empirical representation of
+                        negative linear correlation between time wasting and academic yield, fast computational cost,
+                        and interpretability.</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- Conclusion -->
+        <section id="conclusion" class="conclusion-section slide-in">
+            <div class="glass-card conclusion-card text-center">
+                <h2 class="neon-text section-title">Conclusion</h2>
+                <p>
+                    Through proactive monitoring and structured behavioral analytics, we empower students to detect
+                    academic risks early.
+                    By revealing the invisible tax of screen time, this platform transforms digital awareness into
+                    measurable academic success.
+                </p>
+                <div class="footer-note">Built for Predictive Analytics (213CSE2301)</div>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- Scripts -->
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+
+</html>
