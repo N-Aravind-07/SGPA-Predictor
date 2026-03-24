@@ -1,277 +1,373 @@
-// script.js
-// Data for Chart and Table
-const sampleData = [
-    { id: "S01", hours: 1, sgpa: 9.5, status: "Excellent" },
-    { id: "S02", hours: 2, sgpa: 9.0, status: "Excellent" },
-    { id: "S03", hours: 3, sgpa: 8.5, status: "Excellent" },
-    { id: "S04", hours: 4, sgpa: 8.0, status: "Good" },
-    { id: "S05", hours: 5, sgpa: 7.5, status: "Good" },
-    { id: "S06", hours: 6, sgpa: 7.0, status: "Good" },
-    { id: "S07", hours: 7, sgpa: 6.5, status: "Average" },
-    { id: "S08", hours: 8, sgpa: 6.0, status: "Average" },
-    { id: "S09", hours: 9, sgpa: 5.5, status: "Needs Improvement" },
-    { id: "S10", hours: 10, sgpa: 5.0, status: "Needs Improvement" },
-];
+document.addEventListener('DOMContentLoaded', () => {
+    // Tab Navigation Switcher
+    const navLinks = document.querySelectorAll('.nav-links li');
+    const tabPanes = document.querySelectorAll('.tab-pane');
 
-document.addEventListener("DOMContentLoaded", () => {
-    initParticles();
-    populateTable();
-    initChart();
-    
-    // Smooth scrolling for navigation links
-    document.querySelectorAll('.nav-links a').forEach(anchor => {
-        anchor.addEventListener('click', function (e) {
-            e.preventDefault();
-            document.querySelector(this.getAttribute('href')).scrollIntoView({
-                behavior: 'smooth'
+    navLinks.forEach(link => {
+        link.addEventListener('click', () => {
+            navLinks.forEach(l => l.classList.remove('active'));
+            tabPanes.forEach(t => t.classList.remove('active'));
+
+            link.classList.add('active');
+            const target = link.getAttribute('data-target');
+            document.getElementById(target).classList.add('active');
+
+            // Lazy load contents based on tab
+            if (target === 'insights') fetchHistory();
+            if (target === 'dataset') fetchDataset();
+            if (target === 'algorithm') {
+                fetchMetrics();
+                renderCharts();
+            }
+            if (target === 'comparison') {
+                renderComparison();
+            }
+        });
+    });
+
+    // Prediction Form Submission
+    const form = document.getElementById('prediction-form');
+    let lastFeatures = null;
+    let modelCoefficients = null;
+    let baseIntercept = 4.0; // Fallback
+
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        const features = {
+            screen_time: document.getElementById('screen_time').value,
+            study_hours: document.getElementById('study_hours').value,
+            sleep_hours: document.getElementById('sleep_hours').value,
+            social_media: document.getElementById('social_media').value,
+            gaming: document.getElementById('gaming').value,
+            attendance: document.getElementById('attendance').value
+        };
+
+        lastFeatures = features;
+
+        // Constraint 2 minimum for screen time What-If
+        const minScreenTime = parseFloat(features.social_media) + parseFloat(features.gaming);
+
+        // Sync what-if slider
+        const whatIfSlider = document.getElementById('what-if-slider');
+        whatIfSlider.min = minScreenTime;
+        whatIfSlider.value = features.screen_time;
+        document.getElementById('what-if-val').innerText = features.screen_time;
+
+        try {
+            const response = await fetch('/api/predict', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(features)
             });
-        });
-    });
-    
-    const predictBtn = document.getElementById('predictBtn');
-    predictBtn.addEventListener('click', handlePrediction);
-});
 
-// Particles System (Anti-Gravity Floating Particles)
-function initParticles() {
-    const canvas = document.getElementById("particleCanvas");
-    const ctx = canvas.getContext("2d");
-    canvas.width = window.innerWidth;
-    canvas.height = window.innerHeight;
-
-    let particlesArray = [];
-    const numberOfParticles = 80;
-
-    class Particle {
-        constructor() {
-            this.x = Math.random() * canvas.width;
-            this.y = Math.random() * canvas.height;
-            this.size = Math.random() * 2 + 0.5;
-            this.speedX = Math.random() * 0.4 - 0.2; // Slow drifting
-            this.speedY = Math.random() * 0.4 - 0.2;
-            this.color = Math.random() > 0.5 ? 'rgba(0, 229, 255, 0.6)' : 'rgba(176, 38, 255, 0.6)'; // Blue & Purple
-        }
-        update() {
-            this.x += this.speedX;
-            this.y += this.speedY;
-            
-            // Screen wrap
-            if(this.x < 0) this.x = canvas.width;
-            if(this.x > canvas.width) this.x = 0;
-            if(this.y < 0) this.y = canvas.height;
-            if(this.y > canvas.height) this.y = 0;
-        }
-        draw() {
-            ctx.fillStyle = this.color;
-            ctx.beginPath();
-            ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
-            ctx.fill();
-        }
-    }
-
-    for (let i = 0; i < numberOfParticles; i++) {
-        particlesArray.push(new Particle());
-    }
-
-    function animate() {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        for (let i = 0; i < particlesArray.length; i++) {
-            particlesArray[i].update();
-            particlesArray[i].draw();
-            // Network lines connecting nearby particles
-            for(let j = i; j < particlesArray.length; j++){
-                const dx = particlesArray[i].x - particlesArray[j].x;
-                const dy = particlesArray[i].y - particlesArray[j].y;
-                const dist = Math.sqrt(dx*dx + dy*dy);
-                if(dist < 120) {
-                    ctx.beginPath();
-                    ctx.strokeStyle = `rgba(255,255,255, ${0.1 - dist/1200})`;
-                    ctx.lineWidth = 0.5;
-                    ctx.moveTo(particlesArray[i].x, particlesArray[i].y);
-                    ctx.lineTo(particlesArray[j].x, particlesArray[j].y);
-                    ctx.stroke();
-                }
+            const data = await response.json();
+            if (response.ok) {
+                updateOutput(data.sgpa, data.category, data.recommendation, data.goal_prediction, data.pro_tip, data.health_insights);
+                document.getElementById('what-if-sgpa').innerText = data.sgpa;
+            } else {
+                alert('Error: ' + data.error);
             }
-        }
-        requestAnimationFrame(animate);
-    }
-    animate();
-
-    window.addEventListener('resize', () => {
-        canvas.width = window.innerWidth;
-        canvas.height = window.innerHeight;
-    });
-}
-
-// Populate Dataset Table
-function populateTable() {
-    const tbody = document.getElementById('dataTableBody');
-    tbody.innerHTML = '';
-    
-    sampleData.forEach(row => {
-        let statusClass = '';
-        if (row.status === 'Excellent') statusClass = 'neon-green';
-        else if (row.status === 'Good') statusClass = 'neon-blue';
-        else if (row.status === 'Average') statusClass = 'neon-purple';
-        else statusClass = 'neon-red';
-
-        const tr = document.createElement('tr');
-        tr.innerHTML = `
-            <td>${row.id}</td>
-            <td>${row.hours}</td>
-            <td>${row.sgpa.toFixed(2)}</td>
-            <td class="${statusClass}">${row.status}</td>
-        `;
-        tbody.appendChild(tr);
-    });
-}
-
-// Chart.js Implementation (Linear Validation)
-function initChart() {
-    const ctx = document.getElementById('trendChart').getContext('2d');
-    
-    const xData = sampleData.map(d => d.hours);
-    const yData = sampleData.map(d => d.sgpa);
-
-    new Chart(ctx, {
-        type: 'line',
-        data: {
-            labels: xData,
-            datasets: [{
-                label: 'SGPA Trend via Linear Decay',
-                data: yData,
-                borderColor: '#00e5ff',
-                backgroundColor: 'rgba(0, 229, 255, 0.1)',
-                borderWidth: 3,
-                tension: 0.1, // Slight curve for smoothness
-                fill: true,
-                pointBackgroundColor: '#b026ff',
-                pointBorderColor: '#fff',
-                pointRadius: 6,
-                pointHoverRadius: 8
-            }]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-                legend: { labels: { color: '#e0e0e0', font: { family: 'Rajdhani', size: 14 } } }
-            },
-            scales: {
-                x: {
-                    title: { display: true, text: 'Screen Time (Hours)', color: '#a0a0a0', font: { size: 14 } },
-                    grid: { color: 'rgba(255, 255, 255, 0.05)' },
-                    ticks: { color: '#e0e0e0' }
-                },
-                y: {
-                    title: { display: true, text: 'Predicted SGPA', color: '#a0a0a0', font: { size: 14 } },
-                    grid: { color: 'rgba(255, 255, 255, 0.05)' },
-                    ticks: { color: '#e0e0e0' }
-                }
-            }
+        } catch (err) {
+            console.error(err);
         }
     });
-}
 
-// Handle Prediction (AJAX)
-async function handlePrediction() {
-    const screenTimeInput = document.getElementById('screenTime').value;
-    const loader = document.getElementById('loader');
-    const sgpaOutput = document.getElementById('sgpaOutput');
-    const statusOutput = document.getElementById('statusOutput');
-    const gaugeBar = document.getElementById('gaugeBar');
-    const alertBox = document.getElementById('alertBox');
-    
-    if (screenTimeInput === '') {
-        alert("Please enter a valid screen time in hours.");
-        return;
-    }
+    // Ring Animation and Data Updates
+    function updateOutput(sgpa, category, recommendation, goal_prediction, pro_tip, health_insights) {
+        const valueElement = document.getElementById('sgpa-value');
+        const circle = document.querySelector('.progress-ring__circle');
+        const radius = circle.r.baseVal.value;
+        const circumference = radius * 2 * Math.PI;
 
-    const value = parseFloat(screenTimeInput);
-    if (value < 0 || value > 10) {
-        alert("Please enter a value between 0 and 10.");
-        return;
-    }
+        circle.style.strokeDasharray = `${circumference} ${circumference}`;
 
-    // Show Loader UI
-    loader.classList.remove('hidden');
-    sgpaOutput.innerText = '--';
-    statusOutput.innerText = 'Calculating...';
-    gaugeBar.style.width = '0%';
-    alertBox.classList.add('hidden');
+        // Value mapping (SGPA 0 to 10 mapped to percentage)
+        const percent = (sgpa / 10) * 100;
+        const offset = circumference - (percent / 100) * circumference;
 
-    try {
-        const response = await fetch('/predict', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ screen_time: value })
-        });
+        // Animate count and circle
+        circle.style.strokeDashoffset = offset;
+        valueElement.innerText = sgpa;
 
-        const data = await response.json();
-        
-        // Hide Loader
-        loader.classList.add('hidden');
+        let color = '#ff3366'; // Needs Improvement
+        if (sgpa >= 8.5) color = '#00ffcc'; // Excellent
+        else if (sgpa >= 7.0) color = '#6c5ce7'; // Good
+        else if (sgpa >= 6.0) color = '#feca57'; // Average
 
-        if (response.ok) {
-            // Animate Number count up
-            animateValue(sgpaOutput, 0, data.predicted_sgpa, 1000);
-            
-            // Wait for numbers to finish before showing status
-            setTimeout(() => {
-                statusOutput.innerHTML = `${data.badge} ${data.status}`;
-                
-                // Clear previous classes
-                sgpaOutput.className = 'sgpa-value';
-                statusOutput.className = 'status-display';
+        circle.style.stroke = color;
+        document.getElementById('sgpa-category').innerText = category;
+        document.getElementById('sgpa-category').style.color = color;
+        document.getElementById('sgpa-recommendation').innerText = recommendation;
 
-                let perc = (data.predicted_sgpa / 10) * 100;
-                gaugeBar.style.width = `${perc}%`;
-
-                // Status Theme coloring
-                if (data.status === 'Excellent') {
-                    sgpaOutput.classList.add('neon-green');
-                    statusOutput.style.color = 'var(--neon-green)';
-                    statusOutput.style.borderBottom = '2px solid var(--neon-green)';
-                } else if (data.status === 'Good') {
-                    sgpaOutput.classList.add('neon-blue');
-                    statusOutput.style.color = 'var(--neon-blue)';
-                    statusOutput.style.borderBottom = '2px solid var(--neon-blue)';
-                } else if (data.status === 'Average') {
-                    sgpaOutput.classList.add('neon-purple');
-                    statusOutput.style.color = 'var(--neon-purple)';
-                    statusOutput.style.borderBottom = '2px solid var(--neon-purple)';
-                } else {
-                    sgpaOutput.classList.add('neon-red');
-                    statusOutput.style.color = 'var(--neon-red)';
-                    statusOutput.style.borderBottom = '2px solid var(--neon-red)';
-                }
-
-                // Alert Logic
-                if (value > 5) {
-                    document.getElementById('alertMessage').innerText = `Warning: ${value} hours of screen time heavily degrades academic momentum and eye health!`;
-                    alertBox.classList.remove('hidden');
-                }
-            }, 1000);
-            
+        const goalEl = document.getElementById('goal-prediction');
+        if (goal_prediction) {
+            goalEl.style.display = 'block';
+            goalEl.innerText = goal_prediction;
         } else {
-            alert(data.error);
+            goalEl.style.display = 'none';
         }
-    } catch (error) {
-        loader.classList.add('hidden');
-        alert("Server Error. Please ensure Flask backend is running.");
-    }
-}
 
-// Helper to animate numbers dynamically
-function animateValue(obj, start, end, duration) {
-    let startTimestamp = null;
-    const step = (timestamp) => {
-        if (!startTimestamp) startTimestamp = timestamp;
-        const progress = Math.min((timestamp - startTimestamp) / duration, 1);
-        obj.innerHTML = (progress * (end - start) + start).toFixed(2);
-        if (progress < 1) {
-            window.requestAnimationFrame(step);
+        const proTipCard = document.getElementById('pro-tip-container');
+        if (pro_tip || (health_insights && health_insights.length > 0)) {
+            proTipCard.style.display = 'block';
+            document.getElementById('pro-tip-text').innerText = pro_tip || '';
+            const listEl = document.getElementById('health-insights-list');
+            listEl.innerHTML = '';
+            if (health_insights) {
+                health_insights.forEach(tip => {
+                    const li = document.createElement('li');
+                    li.innerText = tip;
+                    listEl.appendChild(li);
+                });
+            }
+        } else {
+            proTipCard.style.display = 'none';
         }
-    };
-    window.requestAnimationFrame(step);
-}
+    }
+
+    // What-If Slider Logic
+    const whatIfSlider = document.getElementById('what-if-slider');
+    whatIfSlider.addEventListener('input', async (e) => {
+        const val = e.target.value;
+        document.getElementById('what-if-val').innerText = val;
+
+        if (!lastFeatures) return; // Predict first
+
+        // Update client side dynamically by copying features
+        const tempFeatures = { ...lastFeatures, screen_time: val };
+
+        // Could call API or calculate locally. Calling API for consistency since it is lightweight.
+        try {
+            const response = await fetch('/api/predict', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(tempFeatures)
+            });
+            const data = await response.json();
+            if (response.ok) {
+                document.getElementById('what-if-sgpa').innerText = data.sgpa;
+            }
+        } catch (e) {
+            console.error('Error during what-if analysis');
+        }
+    });
+
+    // Fetch Insights
+    async function fetchHistory() {
+        const tableBody = document.querySelector('#history-table tbody');
+        try {
+            const response = await fetch('/api/history');
+            const data = await response.json();
+            tableBody.innerHTML = '';
+            data.forEach(row => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${new Date(row.timestamp).toLocaleString()}</td>
+                    <td>${row.screen_time}</td>
+                    <td>${row.study_hours}</td>
+                    <td>${row.attendance}%</td>
+                    <td style="font-weight: bold; color: var(--accent)">${row.predicted_sgpa}</td>
+                    <td>${row.category}</td>
+                `;
+                tableBody.appendChild(tr);
+            });
+        } catch (e) { console.error('Error fetching history'); }
+    }
+
+    // Fetch Dataset
+    async function fetchDataset() {
+        const tableBody = document.querySelector('#dataset-table tbody');
+        try {
+            const response = await fetch('/api/dataset');
+            const data = await response.json();
+            tableBody.innerHTML = '';
+            data.forEach(row => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${row.Screen_Time}</td>
+                    <td>${row.Study_Hours}</td>
+                    <td>${row.Sleep_Hours}</td>
+                    <td>${row.Social_Media}</td>
+                    <td>${row.Gaming_Hours}</td>
+                    <td>${row.Attendance}</td>
+                    <td>${row.SGPA}</td>
+                `;
+                tableBody.appendChild(tr);
+            });
+        } catch (e) { console.error('Error fetching dataset'); }
+    }
+
+    // CSV Upload
+    document.getElementById('upload-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const fileInput = document.getElementById('csv-file');
+        const formData = new FormData();
+        formData.append('file', fileInput.files[0]);
+
+        try {
+            const response = await fetch('/api/upload', {
+                method: 'POST',
+                body: formData
+            });
+            const result = await response.json();
+            document.getElementById('upload-status').innerText = result.message || result.error;
+            if (response.ok) fetchDataset();
+        } catch (err) {
+            console.error(err);
+        }
+    });
+
+    // Fetch Metrics for DB
+    let metricsData = null;
+    async function fetchMetrics() {
+        if (metricsData) return; // Cache locally
+        try {
+            const response = await fetch('/api/metrics');
+            metricsData = await response.json();
+
+            document.getElementById('r2-score').innerText = metricsData.metrics['Linear Regression'].r2.toFixed(3);
+            document.getElementById('mse-score').innerText = metricsData.metrics['Linear Regression'].mse.toFixed(3);
+            document.getElementById('acc-score').innerText = metricsData.metrics['Linear Regression'].accuracy.toFixed(1) + '%';
+        } catch (e) { console.error('Error metric'); }
+    }
+
+    // Charting Configurations
+    let featureChartMap = null;
+    let trendChartMap = null;
+    let comparisonChartMap = null;
+
+    function renderCharts() {
+        if (featureChartMap) return; // Avoid recreating
+
+        // Fetch real coefficients from trained model
+        const cf = metricsData.coefficients || {};
+        const featLabels = ['Study', 'Sleep', 'Attendance', 'Screen Time', 'Social', 'Gaming'];
+        const featData = [
+            cf['Study_Hours'] || 0.35,
+            cf['Sleep_Hours'] || 0.1,
+            cf['Attendance'] || 0.1,
+            cf['Screen_Time'] || -0.1,
+            cf['Social_Media'] || -0.05,
+            cf['Gaming_Hours'] || -0.05
+        ];
+
+        // Assign colors based on positive/negative impact
+        const bgColors = featData.map(v => v >= 0 ? 'rgba(0, 229, 255, 0.8)' : 'rgba(255, 46, 147, 0.8)');
+
+        const ctxF = document.getElementById('featureChart').getContext('2d');
+        featureChartMap = new Chart(ctxF, {
+            type: 'bar',
+            data: {
+                labels: featLabels,
+                datasets: [{
+                    label: 'Impact Weight (Coefficient)',
+                    data: featData,
+                    backgroundColor: bgColors
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: { color: 'rgba(255,255,255,0.05)' },
+                        ticks: { color: '#94A3B8' }
+                    },
+                    x: {
+                        grid: { display: false },
+                        ticks: { color: '#94A3B8' }
+                    }
+                },
+                color: '#F8FAFC'
+            }
+        });
+
+        // Trend graph (Screen time vs sgpa trend mapping)
+        const ctxT = document.getElementById('trendChart').getContext('2d');
+        trendChartMap = new Chart(ctxT, {
+            type: 'line',
+            data: {
+                labels: [0, 2, 4, 6, 8, 10, 12, 14],
+                datasets: [{
+                    label: 'Avg SGPA Trend vs Screen Time',
+                    data: [9.5, 9.2, 8.8, 8.3, 7.5, 6.8, 5.9, 5.0],
+                    borderColor: '#00E5FF',
+                    backgroundColor: 'rgba(0, 229, 255, 0.2)',
+                    fill: true,
+                    tension: 0.4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: false,
+                        min: 4, max: 10,
+                        grid: { color: 'rgba(255,255,255,0.05)' },
+                        ticks: { color: '#94A3B8' }
+                    },
+                    x: {
+                        ticks: { color: '#94A3B8' }
+                    }
+                },
+                color: '#F8FAFC'
+            }
+        });
+    }
+
+    async function renderComparison() {
+        if (comparisonChartMap) return;
+        if (!metricsData) await fetchMetrics();
+
+        const ctxC = document.getElementById('comparisonChart').getContext('2d');
+        const labels = ['Linear Regression', 'Decision Tree', 'Random Forest'];
+        const r2s = [
+            metricsData.metrics['Linear Regression'].r2,
+            metricsData.metrics['Decision Tree'].r2,
+            metricsData.metrics['Random Forest'].r2
+        ];
+        const accs = [
+            metricsData.metrics['Linear Regression'].accuracy,
+            metricsData.metrics['Decision Tree'].accuracy,
+            metricsData.metrics['Random Forest'].accuracy
+        ];
+
+        comparisonChartMap = new Chart(ctxC, {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [
+                    {
+                        label: 'Accuracy %',
+                        data: accs,
+                        backgroundColor: 'rgba(0, 229, 255, 0.8)'
+                    },
+                    {
+                        label: 'R² Score (x100)',
+                        data: r2s.map(v => v * 100),
+                        backgroundColor: 'rgba(255, 46, 147, 0.8)'
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 100,
+                        grid: { color: 'rgba(255,255,255,0.05)' },
+                        ticks: { color: '#94A3B8' }
+                    },
+                    x: {
+                        ticks: { color: '#94A3B8' }
+                    }
+                },
+                color: '#F8FAFC'
+            }
+        });
+    }
+});

@@ -5,3 +5,8 @@ __pycache__/
 venv/
 env/
 .env
+.DS_Store
+cloudflared
+test_model.py
+*.db
+dataset/predictions.db

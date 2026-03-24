@@ -4,184 +4,220 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Academic Progression Prediction</title>
-    <!-- Google Fonts -->
-    <link
-        href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Rajdhani:wght@400;500;600;700&display=swap"
-        rel="stylesheet">
-    <!-- Chart.js -->
+    <title>AI Academic Performance Prediction System</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 
 <body>
-
-    <!-- Particle Canvas for Anti-Gravity Background Effect -->
-    <canvas id="particleCanvas"></canvas>
-
-    <!-- Navigation -->
-    <nav class="glass-nav">
-        <div class="logo">EduPredict AI</div>
-        <ul class="nav-links">
-            <li><a href="#home">Home</a></li>
-            <li><a href="#dashboard">Dashboard</a></li>
-            <li><a href="#health">Health & Awards</a></li>
-            <li><a href="#dataset">Dataset</a></li>
-            <li><a href="#algorithm">Algorithm</a></li>
-        </ul>
-    </nav>
-
-    <!-- Main Content -->
-    <div class="container">
-
-        <!-- Home Section -->
-        <section id="home" class="hero fade-in">
-            <div class="glass-card main-hero-card floating">
-                <h1 class="neon-text">Prediction of Academic Progression by Screen Time Analysis</h1>
-                <p class="abstract">
-                    An intelligent web-based system forecasting student academic performance by analyzing daily digital
-                    behavior.
-                    Uncover the hidden correlation between screen time habits and your Semester Grade Point Average
-                    (SGPA).
-                </p>
-                <a href="#dashboard" class="btn-primary glow-btn">Start Prediction</a>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <nav class="sidebar">
+            <div class="logo">
+                <div class="logo-icon"></div>
+                <h2>Progression</h2>
             </div>
-        </section>
+            <ul class="nav-links">
+                <li class="active" data-target="home">Home</li>
+                <li data-target="dashboard">Dashboard</li>
+                <li data-target="insights">Insights</li>
+                <li data-target="dataset">Dataset</li>
+                <li data-target="algorithm">Algorithm</li>
+                <li data-target="comparison">Model Comparison</li>
+            </ul>
+        </nav>
 
-        <!-- Dashboard Section -->
-        <section id="dashboard" class="dashboard-section slide-in">
-            <h2 class="neon-text section-title">Prediction Dashboard</h2>
-            <div class="dashboard-grid">
+        <!-- Main Content Area -->
+        <main class="content-area">
+            <!-- Header -->
+            <header>
+                <div class="header-title">Academic Performance Prediction System</div>
+            </header>
 
-                <!-- Input Card -->
-                <div class="glass-card input-card floating-delayed">
-                    <h3>Screen Time Analyzer</h3>
-                    <p>Enter your daily screen time to predict your SGPA.</p>
-                    <div class="input-group">
-                        <label for="screenTime">Daily Screen Time (Hours)</label>
-                        <input type="number" id="screenTime" min="0" max="10" step="0.1" placeholder="e.g. 4.5">
-                    </div>
-                    <button id="predictBtn" class="btn-primary glow-btn">Predict SGPA</button>
-                    <div id="loader" class="loader hidden"></div>
+            <!-- Sections -->
+            <!-- HOME -->
+            <section id="home" class="tab-pane active fade-in">
+                <div class="hero">
+                    <h1 class="glow-text">Academic Progression using Screen Time</h1>
+                    <p>Leverage Multiple Linear Regression to analyze your academic behavior, digital activities, and
+                        lifestyle to forecast your Semester Grade Point Average (SGPA).</p>
+                    <button class="btn-primary start-btn"
+                        onclick="document.querySelector('[data-target=dashboard]').click()">Get Started</button>
                 </div>
+            </section>
 
-                <!-- Result Card -->
-                <div class="glass-card result-card floating" id="resultCard">
-                    <h3>Prediction Outcome</h3>
-                    <div class="sgpa-display">
-                        <div class="sgpa-value neon-blue" id="sgpaOutput">--</div>
-                        <div class="sgpa-label">Predicted SGPA</div>
-                    </div>
-                    <div class="status-display" id="statusOutput">
-                        Enter data to see status
-                    </div>
-                    <div class="gauge-container">
-                        <div class="gauge-bar" id="gaugeBar"></div>
-                    </div>
-                </div>
-
-            </div>
-
-            <!-- Warning / Alert System -->
-            <div id="alertBox" class="alert-box glass-card hidden slide-up mt-4">
-                ⚠️ <span id="alertMessage">High Screen Time Detected!</span>
-            </div>
-        </section>
-
-        <!-- Health & Awards Section -->
-        <section id="health" class="health-section fade-in">
-            <div class="glass-card span-full">
-                <h2 class="neon-text section-title">Insights & Achievements</h2>
-                <div class="split-col">
-                    <div class="tips">
-                        <h3>Effects on Health & Vision</h3>
-                        <ul class="hologram-list">
-                            <li><strong>Digital Eye Strain:</strong> Prolonged screen use causes dry eyes, blurred
-                                vision, and headaches. Rule of 20-20-20!</li>
-                            <li><strong>Blue Light Exposure:</strong> Disrupts circadian rhythms and melatonin
-                                production, reducing sleep quality.</li>
-                            <li><strong>Posture Issues:</strong> "Tech neck" leads to chronic cervical pain. Keep
-                                screens at eye level.</li>
-                            <li><strong>Cognitive Fatigue:</strong> Constant notifications increase cognitive load and
-                                reduce focus depth.</li>
-                        </ul>
-                    </div>
-                    <div class="awards">
-                        <h3>Best Screen Time Awards</h3>
-                        <div class="award-badges">
-                            <div class="badge gold">🏆 <strong>Digital Master</strong><br>
-                                < 2 hours</div>
-                                    <div class="badge silver">🌟 <strong>Balanced Mind</strong><br>2 - 4 hours</div>
-                                    <div class="badge bronze">🛡️ <strong>Tech Defender</strong><br>4 - 6 hours</div>
+            <!-- DASHBOARD -->
+            <section id="dashboard" class="tab-pane fade-in">
+                <h2>Predict Your SGPA</h2>
+                <div class="dashboard-grid">
+                    <div class="input-panel glass-card">
+                        <form id="prediction-form">
+                            <div class="form-group">
+                                <label for="screen_time">Daily Screen Time (hours)</label>
+                                <input type="number" id="screen_time" step="0.1" min="0" max="24" required
+                                    placeholder="E.g. 5">
                             </div>
+                            <div class="form-group">
+                                <label for="study_hours">Study Hours per Day</label>
+                                <input type="number" id="study_hours" step="0.1" min="0" max="24" required
+                                    placeholder="E.g. 4">
+                            </div>
+                            <div class="form-group">
+                                <label for="sleep_hours">Sleep Hours</label>
+                                <input type="number" id="sleep_hours" step="0.1" min="0" max="24" required
+                                    placeholder="E.g. 7.5">
+                            </div>
+                            <div class="form-group">
+                                <label for="social_media">Social Media Usage (hours)</label>
+                                <input type="number" id="social_media" step="0.1" min="0" max="24" required
+                                    placeholder="E.g. 2">
+                            </div>
+                            <div class="form-group">
+                                <label for="gaming">Gaming Hours</label>
+                                <input type="number" id="gaming" step="0.1" min="0" max="24" required
+                                    placeholder="E.g. 1">
+                            </div>
+                            <div class="form-group">
+                                <label for="attendance">Attendance Percentage (%)</label>
+                                <input type="number" id="attendance" step="1" min="0" max="100" required
+                                    placeholder="E.g. 85">
+                            </div>
+                            <button type="submit" class="btn-primary w-full">Predict SGPA</button>
+                        </form>
+                    </div>
+
+                    <div class="output-panel glass-card">
+                        <h3>Prediction Results</h3>
+                        <div class="result-circle">
+                            <svg class="progress-ring" width="160" height="160">
+                                <circle class="progress-ring__circle" stroke="#00ffcc" stroke-width="8"
+                                    fill="transparent" r="70" cx="80" cy="80" />
+                            </svg>
+                            <div class="result-value" id="sgpa-value">--</div>
                         </div>
+                        <div class="result-category" id="sgpa-category">Awaiting Input...</div>
+                        <p class="recommendation" id="sgpa-recommendation"></p>
+
+                        <div class="goal-prediction" id="goal-prediction">
+                            <!-- Populated dynamically -->
+                        </div>
+
+                        <div class="pro-tip-card glass-card" id="pro-tip-container"
+                            style="display: none; margin-top: 15px; padding: 15px; border-left: 4px solid var(--accent, #00E5FF);">
+                            <h4 style="margin-bottom: 5px; color: var(--accent, #00E5FF);">Health & Productivity</h4>
+                            <p id="pro-tip-text" style="font-weight: bold; margin-bottom: 10px;"></p>
+                            <ul id="health-insights-list"
+                                style="font-size: 0.9em; padding-left: 20px; list-style-type: square;">
+                            </ul>
+                        </div>
+
+                        <hr>
+                        <h4>What-If Analysis</h4>
+                        <p>Adjust Screen Time instantly to see changes:</p>
+                        <input type="range" id="what-if-slider" min="0" max="15" step="0.5" value="5">
+                        <p>Screen Time: <span id="what-if-val">5</span> hrs -> Projected SGPA: <span
+                                id="what-if-sgpa">--</span></p>
                     </div>
                 </div>
-        </section>
+            </section>
 
-        <!-- Dataset Section -->
-        <section id="dataset" class="data-section slide-in">
-            <div class="glass-card span-full data-card">
-                <h2 class="neon-text section-title">Sample Dataset</h2>
-                <div class="table-responsive">
-                    <table class="glass-table">
+            <!-- INSIGHTS -->
+            <section id="insights" class="tab-pane fade-in">
+                <h2>Prediction History & Insights</h2>
+                <div class="glass-card table-container">
+                    <table class="data-table" id="history-table">
                         <thead>
                             <tr>
-                                <th>Student ID</th>
-                                <th>Screen Time (Hours)</th>
+                                <th>Timestamp</th>
+                                <th>Screen Time</th>
+                                <th>Study Hrs</th>
+                                <th>Attendance</th>
                                 <th>Predicted SGPA</th>
-                                <th>Status</th>
+                                <th>Category</th>
                             </tr>
                         </thead>
-                        <tbody id="dataTableBody">
-                            <!-- Populated by JS -->
+                        <tbody>
+                            <!-- Fetched dynamically -->
                         </tbody>
                     </table>
                 </div>
-                <div class="chart-container mt-4">
-                    <canvas id="trendChart"></canvas>
+            </section>
+
+            <!-- DATASET -->
+            <section id="dataset" class="tab-pane fade-in">
+                <h2>Training Dataset</h2>
+                <div class="upload-section glass-card">
+                    <h4>Upload New Dataset (CSV)</h4>
+                    <form id="upload-form">
+                        <input type="file" id="csv-file" accept=".csv" required>
+                        <button type="submit" class="btn-secondary">Upload & Retrain</button>
+                    </form>
+                    <p id="upload-status"></p>
                 </div>
-            </div>
-        </section>
 
-        <!-- Algorithm Section -->
-        <section id="algorithm" class="algo-section fade-in">
-            <div class="glass-card algo-card parallax-bg">
-                <h2 class="neon-text section-title">Core Algorithm</h2>
-                <div class="formula-box neon-border">
-                    <h3 class="math-font">Linear Regression Model</h3>
-                    <p class="math-formula">Y = a - bX</p>
-                    <p class="math-formula">SGPA = 10 - (Screen_Time × 0.5)</p>
+                <div class="glass-card table-container">
+                    <table class="data-table" id="dataset-table">
+                        <thead>
+                            <tr>
+                                <th>Screen Time</th>
+                                <th>Study Hrs</th>
+                                <th>Sleep Hrs</th>
+                                <th>Social Media</th>
+                                <th>Gaming</th>
+                                <th>Attendance</th>
+                                <th>SGPA</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Fetched dynamically -->
+                        </tbody>
+                    </table>
                 </div>
-                <ul class="algo-explanation">
-                    <li><strong>a (10):</strong> The highest possible SGPA without digital distraction.</li>
-                    <li><strong>b (0.5):</strong> The linear decay coefficient. For every hour of screen time, SGPA
-                        decreases by 0.5.</li>
-                    <li><strong>Why Linear Regression?</strong> Chosen for its strong empirical representation of
-                        negative linear correlation between time wasting and academic yield, fast computational cost,
-                        and interpretability.</li>
-                </ul>
-            </div>
-        </section>
+            </section>
 
-        <!-- Conclusion -->
-        <section id="conclusion" class="conclusion-section slide-in">
-            <div class="glass-card conclusion-card text-center">
-                <h2 class="neon-text section-title">Conclusion</h2>
-                <p>
-                    Through proactive monitoring and structured behavioral analytics, we empower students to detect
-                    academic risks early.
-                    By revealing the invisible tax of screen time, this platform transforms digital awareness into
-                    measurable academic success.
-                </p>
-                <div class="footer-note">Built for Predictive Analytics (213CSE2301)</div>
-            </div>
-        </section>
+            <!-- ALGORITHM -->
+            <section id="algorithm" class="tab-pane fade-in">
+                <h2>ML Algorithm Details</h2>
+                <div class="metrics-grid">
+                    <div class="metric-card glass-card">
+                        <h4>R² Score</h4>
+                        <div class="metric-value text-gradient" id="r2-score">--</div>
+                    </div>
+                    <div class="metric-card glass-card">
+                        <h4>Mean Squared Error</h4>
+                        <div class="metric-value text-gradient" id="mse-score">--</div>
+                    </div>
+                    <div class="metric-card glass-card">
+                        <h4>Model Accuracy</h4>
+                        <div class="metric-value text-gradient" id="acc-score">--</div>
+                    </div>
+                </div>
 
+                <div class="charts-container">
+                    <div class="chart-wrapper glass-card">
+                        <h3>Feature Importance</h3>
+                        <canvas id="featureChart"></canvas>
+                    </div>
+                    <div class="chart-wrapper glass-card">
+                        <h3>Trend Analysis (Synthetic)</h3>
+                        <canvas id="trendChart"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <!-- MODEL COMPARISON -->
+            <section id="comparison" class="tab-pane fade-in">
+                <h2>Model Comparison</h2>
+                <div class="glass-card chart-wrapper large">
+                    <h3>Algorithm Accuracy Comparison</h3>
+                    <canvas id="comparisonChart"></canvas>
+                </div>
+            </section>
+
+        </main>
     </div>
-
-    <!-- Scripts -->
-    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+    <script src="/static/js/script.js"></script>
 </body>
 
 </html>
