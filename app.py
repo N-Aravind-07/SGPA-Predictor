@@ -64,12 +64,15 @@ def predict():
         
         # 2. The "9-Hour" Rule overrides
         import random
+        # Make the "randomness" deterministic based on sum of features
+        random.seed(int(sum(features.values()) * 100))
         if features['Study_Hours'] >= 8 and features['Sleep_Hours'] >= 7:
             if sgpa < 8.5 or sgpa > 9.8:
                 sgpa = round(random.uniform(8.5, 9.8), 2)
         
         if features['Study_Hours'] >= 9 and sgpa < 8.0:
             sgpa = round(random.uniform(8.0, 9.8), 2)
+        random.seed(None)
             
         sgpa = round(sgpa, 2)
         

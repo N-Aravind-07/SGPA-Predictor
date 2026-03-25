@@ -121,8 +121,12 @@ def predict_sgpa(features: dict):
     
     # 1. The Noise Factor (Human Variance)
     import random
+    # Make noise deterministic based on features so it gives same result for same inputs
+    seed_val = int(sum(features.values()) * 100)
+    random.seed(seed_val)
     noise = random.uniform(-0.22, 0.22)
     prediction += noise
+    random.seed(None)
     
     # 2. Logical Hard-Capping
     prediction = max(0.0, min(10.0, prediction))
